@@ -36,6 +36,16 @@ const MIME = {
   '.md': 'text/markdown; charset=utf-8',
 };
 
+/** Downloads com nome de arquivo amigavel (Content-Disposition: attachment). */
+const DOWNLOADS = {
+  ep01: ['exports/PROJETO_ZERO_EP01.mp4', 'PROJETO_ZERO_EP01_1080p.mp4', 'video/mp4'],
+  'ep01-compat': ['exports/PROJETO_ZERO_EP01_compat.mp4', 'PROJETO_ZERO_EP01_1080p_compat.mp4', 'video/mp4'],
+  'ep01-720': ['exports/PROJETO_ZERO_EP01_720.mp4', 'PROJETO_ZERO_EP01_720p.mp4', 'video/mp4'],
+  'ep01-540': ['exports/preview_540.mp4', 'PROJETO_ZERO_EP01_540p.mp4', 'video/mp4'],
+  'ep01-webm': ['exports/PROJETO_ZERO_EP01.webm', 'PROJETO_ZERO_EP01.webm', 'video/webm'],
+  'ep01-audio': ['exports/audio/ep01_mix.wav', 'PROJETO_ZERO_EP01_audio.wav', 'audio/wav'],
+};
+
 const ALLOWED_DIRS = new Set([
   'interface', 'core', 'characters', 'animations', 'environments', 'effects',
   'scenes', 'episodes', 'renderer', 'audio', 'exports', 'documentation', 'scripts',
@@ -169,6 +179,37 @@ function listExports() {
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   const p = url.pathname;
+
+  // ---- download direto (forca o navegador a salvar com nome legivel)
+  const dl = p.match(/^\/download\/([\w-]+)$/);
+  if (dl) {
+    const item = DOWNLOADS[dl[1]];
+    if (!item) return notFound(res);
+    const [rel, filename, type] = item;
+    const full = path.resolve(ROOT, rel);
+    return fs.stat(full, (err, st) => {
+      if (err || !st.isFile()) {
+        res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+        return res.end(`arquivo ainda nao gerado: ${rel}\nrode npm run render`);
+      }
+      const range = req.headers.range;
+      const base = {
+        'Content-Type': type,
+        'Content-Disposition': `attachment; filename="${filename}"`,
+        'Accept-Ranges': 'bytes',
+        'Cache-Control': 'no-store',
+      };
+      if (range) {
+        const [s0, e0] = range.replace(/bytes=/, '').split('-');
+        const start = parseInt(s0, 10) || 0;
+        const end = e0 ? parseInt(e0, 10) : st.size - 1;
+        res.writeHead(206, { ...base, 'Content-Range': `bytes ${start}-${end}/${st.size}`, 'Content-Length': end - start + 1 });
+        return fs.createReadStream(full, { start, end }).pipe(res);
+      }
+      res.writeHead(200, { ...base, 'Content-Length': st.size });
+      fs.createReadStream(full).pipe(res);
+    });
+  }
 
   // ---- API
   if (p === '/api/episodes') return json(res, 200, EPISODE_SUMMARY);
