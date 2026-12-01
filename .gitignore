@@ -1,0 +1,16 @@
+node_modules/
+.DS_Store
+*.log
+
+# Trabalho temporario do renderizador (frames PNG/RGBA em disco)
+renderer/.frames/
+renderer/.tmp/
+exports/*.part.mp4
+exports/frames/
+
+# Artefatos de audio intermediarios
+audio/.build/
+audio/voice/*.wav
+
+# Master de video sem audio (intermediario do mux)
+exports/*_VIDEO.mp4

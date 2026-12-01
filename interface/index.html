@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PROJETO ZERO — Estúdio de Produção</title>
+<link rel="stylesheet" href="./studio.css" />
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">ZERO</div>
+      <div class="brandtext">
+        <strong>PROJETO ZERO</strong>
+        <span>estúdio de produção</span>
+      </div>
+    </div>
+    <div class="epinfo">
+      <span class="tag">EP 01</span>
+      <span id="epTitle">O SINAL</span>
+    </div>
+    <div class="specs">
+      <div><b>1080×1920</b><small>vertical 9:16</small></div>
+      <div><b id="fpsLabel">24</b><small>fps</small></div>
+      <div><b id="durLabel">75.0s</b><small>duração</small></div>
+      <div><b id="sceneCount">6</b><small>cenas</small></div>
+    </div>
+    <div class="status" id="status"><i></i><span>pronto</span></div>
+  </header>
+
+  <main class="workspace">
+
+    <aside class="sidebar left">
+      <section class="panel">
+        <h2>Personagens</h2>
+        <div class="char-list" id="charList"></div>
+      </section>
+
+      <section class="panel">
+        <h2>Cenários</h2>
+        <div class="env-list" id="envList"></div>
+      </section>
+
+      <section class="panel grow">
+        <h2>Animações</h2>
+        <div class="chips" id="clipList"></div>
+      </section>
+    </aside>
+
+    <section class="stage">
+      <div class="stage-head">
+        <div class="mode-switch" id="modeSwitch">
+          <button data-mode="episode" class="on">Episódio</button>
+          <button data-mode="character">Personagem</button>
+          <button data-mode="environment">Cenário</button>
+          <button data-mode="clip">Clipe</button>
+        </div>
+        <div class="stage-meta" id="stageMeta">cena 01 · cidade abandonada</div>
+      </div>
+
+      <div class="viewport">
+        <div class="frame">
+          <canvas id="preview" width="540" height="960"></canvas>
+          <div class="safe-marks"><span class="tl"></span><span class="tr"></span><span class="bl"></span><span class="br"></span></div>
+        </div>
+        <div class="viewport-side">
+          <div class="readout"><label>CENA</label><div id="roScene">—</div></div>
+          <div class="readout"><label>TEMPO</label><div id="roTime">0.00s</div></div>
+          <div class="readout"><label>QUADRO</label><div id="roFrame">0</div></div>
+          <div class="readout"><label>CÂMERA</label><div id="roCam">—</div></div>
+          <div class="readout"><label>ATUAÇÃO</label><div id="roActors">—</div></div>
+        </div>
+      </div>
+
+      <div class="transport">
+        <button id="btnStart" class="icon" title="início">⏮</button>
+        <button id="btnPrevFrame" class="icon" title="quadro anterior">◀</button>
+        <button id="btnPlay" class="play" title="espaço">▶</button>
+        <button id="btnNextFrame" class="icon" title="próximo quadro">▶</button>
+        <button id="btnEnd" class="icon" title="fim">⏭</button>
+        <div class="timecode"><span id="tcCur">00:00.00</span> <i>/</i> <span id="tcTot">01:15.00</span></div>
+        <input type="range" id="scrub" min="0" max="75" step="0.041666" value="0" />
+        <button id="btnLoop" class="icon toggle" title="loop">⟲</button>
+        <button id="btnAudio" class="icon toggle" title="áudio">♪</button>
+      </div>
+    </section>
+
+    <aside class="sidebar right">
+      <section class="panel">
+        <h2>Inspetor de cena</h2>
+        <div class="field">
+          <label>Cena</label>
+          <select id="sceneSelect"></select>
+        </div>
+        <div class="row2">
+          <div class="field"><label>Início</label><input id="sceneStart" readonly /></div>
+          <div class="field"><label>Duração (s)</label><input id="sceneDur" type="number" min="2" max="40" step="0.5" /></div>
+        </div>
+        <div class="field"><label>Cenário</label><input id="sceneEnv" readonly /></div>
+        <div class="row2">
+          <div class="field"><label>Zoom ×<b id="camZoomVal">1.00</b></label><input id="camZoom" type="range" min="0.6" max="1.8" step="0.02" value="1" /></div>
+          <div class="field"><label>Y +<b id="camYVal">0</b></label><input id="camY" type="range" min="-200" max="200" step="5" value="0" /></div>
+        </div>
+        <div class="actions">
+          <button id="btnCamReset" class="ghost">redefinir câmera</button>
+          <button id="btnApplyTiming" class="primary">aplicar duração</button>
+        </div>
+        <div class="hint">Duração e câmera são aplicadas ao preview e à renderização final.</div>
+      </section>
+
+      <section class="panel">
+        <h2>Áudio</h2>
+        <div class="audio-row">
+          <button id="btnAudioLoad" class="ghost">carregar mix</button>
+          <span id="audioState" class="mini">—</span>
+        </div>
+        <div class="audio-list" id="audioList"></div>
+        <div class="hint">Narração em PT-BR + trilha e efeitos sintetizados (100% originais).</div>
+      </section>
+
+      <section class="panel grow">
+        <h2>Renderização</h2>
+        <div class="row2">
+          <div class="field"><label>Escala</label>
+            <select id="rScale"><option value="1">100% (1080×1920)</option><option value="0.5">50% (540×960)</option><option value="0.75">75%</option></select>
+          </div>
+          <div class="field"><label>Qualidade</label>
+            <select id="rPreset"><option value="veryfast">rápida</option><option value="medium" selected>média</option><option value="slow">alta</option></select>
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>CRF</label><input id="rCrf" type="number" value="19" min="12" max="30" /></div>
+          <div class="field"><label>FPS</label><input id="rFps" type="number" value="24" min="12" max="60" /></div>
+        </div>
+        <div class="actions">
+          <button id="btnRender" class="primary wide">renderizar MP4</button>
+        </div>
+        <div class="progress"><div class="bar" id="rBar"></div><span id="rText">—</span></div>
+        <div class="actions">
+          <button id="btnWebm" class="ghost wide">exportar WebM (tempo real)</button>
+        </div>
+        <div class="exports" id="exportsList"></div>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="timeline">
+    <div class="tl-head">
+      <span>TIMELINE · EPISÓDIO 01</span>
+      <span class="tl-legend"><i class="l1"></i>cena <i class="l2"></i>narração <i class="l3"></i>faixa de áudio</span>
+    </div>
+    <div class="tl-body" id="tlBody">
+      <div class="tl-ruler" id="tlRuler"></div>
+      <div class="tl-tracks" id="tlTracks"></div>
+      <div class="playhead" id="playhead"></div>
+    </div>
+  </footer>
+</div>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
