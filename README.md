@@ -6,12 +6,17 @@ Este repositório não é um roteiro nem um conjunto de exemplos: é um **motor 
 
 O episódio piloto — **EP01 · O SINAL** (75 s) — está produzido, renderizado e incluído em `exports/`:
 
-| Arquivo | Formato | Duração | Tamanho |
-|---|---|---|---|
-| `exports/PROJETO_ZERO_EP01.mp4` | 1080×1920 · H.264 High · AAC 192 kbps · 24 fps | 1:15 | 36 MB |
-| `exports/PROJETO_ZERO_EP01.webm` | 1080×1920 · VP8 · Vorbis (fallback) | 1:15 | 16 MB |
-| `exports/audio/ep01_mix.wav` | 44,1 kHz estéreo (mix final) | 1:15 | 13 MB |
-| `exports/stills/` | folha de contato + quadros | — | 5 MB |
+| Arquivo | Formato | Uso |
+|---|---|---|
+| `exports/PROJETO_ZERO_EP01.mp4` | 1080×1920 · H.264 High 4.2 · AAC 192 kbps · 42 MB | master, montado pelo FFmpeg a partir da sequência PNG |
+| `exports/PROJETO_ZERO_EP01_compat.mp4` | 1080×1920 · H.264 **Main 4.0** · AAC 48 kHz · 31 MB | máxima compatibilidade (TVs, players antigos, redes sociais) |
+| `exports/PROJETO_ZERO_EP01_720.mp4` | 720×1280 · H.264 Main 3.1 · 12 MB | versão leve para envio rápido |
+| `exports/preview_540.mp4` | 540×960 · H.264 Main 3.1 · 5 MB | prévia leve para abrir no navegador |
+| `exports/PROJETO_ZERO_EP01.webm` | 1080×1920 · VP8 + Vorbis · 16 MB | fallback WebM |
+| `exports/audio/ep01_mix.wav` | 44,1 kHz estéreo · 13 MB | mix final (trilha + efeitos + vozes) |
+| `exports/stills/` | PNG | folha de contato + quadros |
+
+Todos verificados com `ffmpeg -v error -i <arquivo> -f null -` (decodificação completa sem erros).
 
 ---
 
@@ -46,6 +51,8 @@ npm run render                 # MP4 1080×1920 com áudio (~3-7 min)
 npm run render:preview         # MP4 540×960 (rápido, para revisão)
 npm run stills -- ep01 --sheet # folha de contato com 24 quadros
 npm run audio                  # remonta exports/audio/ep01_mix.wav
+npm run render:ffmpeg          # montagem explícita: PNGs -> ffmpeg (image2) -> MP4
+npm run render:compat          # perfis Main 4.0 (1080p) e Main 3.1 (720p) + validação
 npm run mux                    # troca a trilha do vídeo sem reencodar
 npm run webm                   # gera o fallback WebM a partir do MP4
 npm run probe                  # inspeciona codecs/duração dos exports

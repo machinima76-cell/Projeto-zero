@@ -14,3 +14,6 @@ audio/voice/*.wav
 
 # Master de video sem audio (intermediario do mux)
 exports/*_VIDEO.mp4
+
+# quadros PNG intermediarios da montagem com ffmpeg
+exports/.frames/

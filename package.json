@@ -14,7 +14,9 @@
     "render:preview": "node renderer/render-episode.js ep01 --scale=0.5 --preset=veryfast --name=preview",
     "mux": "node scripts/mux-audio.js exports/PROJETO_ZERO_EP01_VIDEO.mp4 exports/audio/ep01_mix.wav exports/PROJETO_ZERO_EP01.mp4",
     "webm": "node scripts/webm.js",
-    "probe": "node scripts/probe.js"
+    "probe": "node scripts/probe.js",
+    "render:ffmpeg": "node scripts/render-ffmpeg.js ep01 --crf=18 --preset=slow --name=PROJETO_ZERO_EP01_ffmpeg",
+    "render:compat": "node scripts/compat.js"
   },
   "dependencies": {
     "@ffmpeg-installer/ffmpeg": "^1.1.0",

@@ -272,3 +272,10 @@ body {
   content: ''; position: absolute; top: 0; left: -4px; width: 9px; height: 6px;
   background: var(--cyan); clip-path: polygon(0 0, 100% 0, 50% 100%);
 }
+
+/* lista de exports: abrir no navegador + baixar */
+.export-item { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 6px; font-size: 11px; }
+.export-item > span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #b9c6d8; }
+.export-item a { color: #22e0ff; text-decoration: none; white-space: nowrap; }
+.export-item a.play { color: #f4f8ff; background: rgba(34, 224, 255, 0.14); padding: 2px 8px; border-radius: 999px; }
+.export-item a.play:hover { background: rgba(34, 224, 255, 0.3); }

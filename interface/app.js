@@ -597,7 +597,10 @@ async function refreshExports() {
     for (const f of files.slice(0, 8)) {
       const el = document.createElement('div');
       el.className = 'export-item';
-      el.innerHTML = `<span>${f.name}</span><a href="${f.url}" download>${(f.bytes / 1e6).toFixed(1)} MB ↓</a>`;
+      const playable = /\.(mp4|webm|wav|mp3)$/i.test(f.name);
+      el.innerHTML = `<span>${f.name}</span>`
+        + (playable ? `<a class="play" href="${f.url}" target="_blank" rel="noopener">▶ ver</a>` : '')
+        + `<a href="${f.url}" download>${(f.bytes / 1e6).toFixed(1)} MB ↓</a>`;
       box.appendChild(el);
     }
   } catch (e) { /* ignora */ }

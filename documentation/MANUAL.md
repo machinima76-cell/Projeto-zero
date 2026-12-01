@@ -85,6 +85,31 @@ node renderer/render-episode.js ep01 --crf=16 --preset=slow
 node renderer/render-episode.js ep01 --timing='{"s01":8}' --camera='{"s01":{"zoom":1.2,"y":60}}'
 ```
 
+### Caminho FFmpeg explícito
+
+O render padrão já codifica com FFmpeg (os pixels vão por *pipe* para o `libx264`).
+Se quiser a montagem clássica — quadros em disco + sequência lida pelo FFmpeg —:
+
+```bash
+npm run render:ffmpeg
+# equivale a:
+#   1) desenhar 1800 PNGs em exports/.frames/
+#   2) ffmpeg -framerate 24 -i exports/.frames/%05d.png \
+#             -i exports/audio/ep01_mix.wav \
+#             -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p \
+#             -profile:v high -level 4.2 -movflags +faststart \
+#             -c:a aac -b:a 192k -shortest exports/PROJETO_ZERO_EP01_ffmpeg.mp4
+```
+
+Perfis de compatibilidade máxima (recomendado para publicar):
+
+```bash
+npm run render:compat   # 1080x1920 Main 4.0 e 720x1280 Main 3.1, ambos yuv420p
+```
+
+Todo arquivo gerado passa por `ffmpeg -v error -i arquivo -f null -`, que decodifica
+o vídeo inteiro e falha se houver qualquer erro de bitstream.
+
 ### Áudio
 
 ```bash
